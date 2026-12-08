@@ -4,13 +4,23 @@ from bisect import bisect_right
 
 
 def capacity_dp(items, capacity):
-    dp = [0] * (capacity + 1)
+    dp = [-1] * (capacity + 1)
+    dp[0] = 0
+    reachable_weight = 0
     for weight, value in items:
-        for room in range(capacity, weight - 1, -1):
-            candidate = dp[room - weight] + value
-            if candidate > dp[room]:
-                dp[room] = candidate
-    return dp[capacity]
+        reachable_weight += weight
+        upper = min(capacity, reachable_weight)
+        for room in range(upper, weight - 1, -1):
+            previous = dp[room - weight]
+            if previous >= 0:
+                candidate = previous + value
+                if candidate > dp[room]:
+                    dp[room] = candidate
+    best = 0
+    for value in dp:
+        if value > best:
+            best = value
+    return best
 
 
 def half_sums(items, capacity):
@@ -79,8 +89,11 @@ def value_dp_with_capacity(items, total_value, capacity):
     inf = 10**30
     dp = [inf] * (total_value + 1)
     dp[0] = 0
+    reachable_value = 0
     for weight, value in items:
-        for val in range(total_value, value - 1, -1):
+        reachable_value += value
+        upper = min(total_value, reachable_value)
+        for val in range(upper, value - 1, -1):
             candidate = dp[val - value] + weight
             if candidate < dp[val]:
                 dp[val] = candidate
